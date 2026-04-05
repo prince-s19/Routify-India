@@ -1,6 +1,5 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/prince-s19/Routify-India/main/frontend/css/logo.png" width="60" alt="Routify India Logo" />
 
 # 🗺️ Routify India
 
