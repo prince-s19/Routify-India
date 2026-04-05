@@ -1,60 +1,229 @@
-# Routify India 🇮🇳
+<div align="center">
 
-**Routify India** is a complete, full-stack India-only route planner that mimics the elegant, intuitive UI/UX of Google Maps. Designed entirely with HTML, CSS, JavaScript, and powered by a robust Python Flask backend, this app provides accurate distance/duration metrics, precise multi-mode transport calculations, and seamless map interactions!
+<img src="https://raw.githubusercontent.com/prince-s19/Routify-India/main/frontend/css/logo.png" width="60" alt="Routify India Logo" />
+
+# 🗺️ Routify India
+
+**A full-stack, Google Maps-inspired route planner built exclusively for India.**  
+Find your way across the nation with turn-by-turn directions, multi-mode transport cost estimation, and pincode-based location lookup.
+
+![GitHub stars](https://img.shields.io/github/stars/prince-s19/Routify-India?style=flat-square)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)
+![Python](https://img.shields.io/badge/Backend-Python%20Flask-green?style=flat-square)
+![JavaScript](https://img.shields.io/badge/Frontend-HTML%2FCSS%2FJS-yellow?style=flat-square)
+
+</div>
 
 ---
 
-## ⚡ Key Features
-- **Interactive Full-Screen Map:** A responsive Leaflet.js UI styled precisely like modern mapping services, featuring standard, satellite, and dark-mode views.
-- **Intelligent Autocomplete Searches:** Uses Geoapify APIs to predict locations strictly mapped to Indian territories.
-- **Turn-by-Turn Navigation & Distance Metrics:** Calculates high-precision driving/riding routes, rendering the path smoothly via GeoJSON.
-- **Pincode Lookup:** Type any 6-digit Indian pincode to instantly resolve it to its state and district.
-- **Multi-Mode Transport Calculations:** Smartly estimates times and costs across Car, Bike, Bus, and Walking configurations.
-- **State-based Cost Algorithms:** Determines fuel costs (₹/L) based accurately on distance and typical mileage approximations for real-world usability.
-- **Shareable Links:** Effortless native clipboard sharing for routes.
+## 📸 Preview
+
+![Routify India - Chennai to Coimbatore route](preview.png)
+
+> *Routing from Chennai to Coimbatore — 517 km, 6 hrs 37 mins, ₹3654 estimated fuel cost*
 
 ---
 
-## 🧠 Data Structures & Algorithms Used
-Routify India relies on deeply integrated computer science algorithms and external data structures under the hood:
+## ✨ Features
 
-1. **Dijkstra's / Contraction Hierarchies (Routing Algorithm):**
-   The Open Source Routing Machine (OSRM) acts as the workhorse for Route parsing. OSRM uses advanced variants of **Dijkstra's algorithm** (specifically Multi-Level Dijkstra and Contraction Hierarchies) to calculate the shortest mathematical path across millions of road nodes across India in less than a second. 
+| Feature | Description |
+|---|---|
+| 🗺️ **Interactive Full-Screen Map** | Powered by Leaflet.js with Map, Satellite & Dark modes |
+| 🔍 **Smart Autocomplete** | Location predictions restricted strictly to India via Geoapify |
+| 📍 **Pincode Lookup** | Type any 6-digit Indian pincode to instantly resolve it to a named location |
+| 🛣️ **Turn-by-Turn Directions** | Step-by-step navigation instructions drawn live on the map |
+| 🚗 **Multi-Mode Transport** | Car, Bike, Bus, Walk — each with distance, time & cost calculations |
+| 💰 **State-Aware Fuel Costs** | Fuel prices adjusted based on Indian state-level petrol rates |
+| 🛣️ **Highway Detection** | Detects and badges national highway numbers (NH66, NH46, etc.) |
+| 🔗 **Route Sharing** | One-click copy of a shareable route link to clipboard |
+| 🌐 **Multi-Language UI** | English, Hindi, Tamil, Telugu, Kannada, and Malayalam |
+| 📍 **GPS Locate Me** | Uses the browser's Geolocation API to detect your current position |
+| ⇵ **Swap Locations** | Instantly reverse start and destination with one click |
+| 🌙 **Dark Mode Map** | Premium dark-mode tile layer for night-time navigation |
 
-2. **GeoJSON & R-Trees (Spatial Data):**
-   The frontend renders the map using `Leaflet.js`. The lines dynamically drawn onto the screen utilize GeoJSON structural graphs. Spatial querying tools (like Bounding Boxes) utilize **R-Trees** arrays to rapidly decide what geographic data should be rendered based on the user's current zoom and grid position.
+---
 
-3. **Debouncing Algorithms (Search Optimization):**
-   To prevent API overload and rate-limiting when the user is typing, the Autocomplete searches run on strict **Time-Based Debouncing Queues**, halting arbitrary fetch requests and only utilizing API calls when the user pauses their stroke.
+## 🧠 DSA Concepts Applied
 
-4. **Hash Maps & Graph State Management:**
-   Global state structures dictate the interaction models, storing start/end coordinates efficiently within memory pointers, allowing instant 0(1) lookup swaps when the 'Reverse Route' toggle is clicked.
+Routify India is built on real computer science principles — not just a map wrapper.
+
+### 1. 🔗 Graph Theory & Shortest Path — Dijkstra's Algorithm
+The routing engine (OSRM) represents every road in India as a **weighted directed graph** where:
+- **Nodes** = road intersections and waypoints
+- **Edges** = road segments with weights of distance/speed
+- **Algorithm** = Multi-Level Dijkstra + Contraction Hierarchies for near-instant shortest path
+
+This is the same algorithm behind Google Maps and Apple Maps routing.
+
+### 2. 🌲 Spatial Indexing — R-Trees & Bounding Boxes
+Leaflet.js renders thousands of geographic data points efficiently using **R-Trees** (spatial tree structures). When the user zooms or pans, only nodes within the current bounding box are queried — making map rendering an O(log n) spatial lookup instead of brute force O(n).
+
+### 3. ⏳ Debouncing — Rate-Limiting Queue
+Autocomplete search does not fire an API call on every single keystroke. A **debounce timer (300ms)** is applied:
+```
+User types → debounce timer resets → timer expires → single API call
+```
+This is a classic **queue-based time delay** pattern that prevents API rate-limit exhaustion.
+
+### 4. 🗂️ Hash Maps — O(1) State Lookups
+The transport cost module uses a **JavaScript object as a Hash Map** to store fuel prices per Indian state, delivering O(1) price lookups at runtime:
+```js
+const FUEL_PRICES = {
+  "Maharashtra": 106.31,
+  "Tamil Nadu": 102.63,
+  "Delhi": 94.72,
+  ...
+}
+```
+
+### 5. 🔄 Pointer Swap — Constant Time Location Swap
+The "Swap Locations" button is a classic **two-variable pointer swap** in O(1):
+```js
+[State.startCtx, State.endCtx] = [State.endCtx, State.startCtx];
+```
+
+### 6. 📐 Haversine Formula — Great-Circle Distance
+Distances are validated using the **Haversine formula**, a spherical geometry algorithm that calculates the shortest distance between two latitude/longitude coordinates on the Earth's surface (accounting for Earth's curvature).
+
+---
+
+## 📁 File Structure
+
+```
+Routify_India/
+│
+├── 📂 backend/                   # Python Flask API server
+│   ├── app.py                    # Main Flask app & API routes
+│   ├── requirements.txt          # Python dependencies
+│   ├── .env.example              # Template for environment variables
+│   └── 📂 services/
+│       ├── geocoder.py           # Geoapify + Pincode resolver
+│       ├── router.py             # OSRM routing wrapper
+│       └── transport.py          # Multi-mode cost calculator
+│
+├── 📂 frontend/                  # Static HTML/CSS/JS client
+│   ├── index.html                # Main application shell
+│   ├── 📂 css/
+│   │   └── style.css             # All UI styling (Google Maps-inspired)
+│   └── 📂 js/
+│       ├── api.js                # Backend fetch wrapper
+│       ├── map.js                # Leaflet map setup & controls
+│       ├── search.js             # Autocomplete & pincode search logic
+│       ├── transport.js          # Transport tab rendering
+│       └── route.js              # Route drawing & result display
+│
+├── start.bat                     # One-click Windows launcher
+├── start.sh                      # One-click Mac/Linux launcher
+├── .gitignore                    # Excludes .env, venv, __pycache__
+├── preview.png                   # App screenshot
+└── README.md                     # This file
+```
 
 ---
 
 ## 🛠️ Installation & Setup
 
-1. **Clone or Download** this repository.
-2. **Setup Free API Keys:**
-   - Grab a free Geoapify token from [myprojects.geoapify.com](https://myprojects.geoapify.com)
-3. **Configure Backend:**
-   Open `backend/.env.example`, rename it to `.env`, and paste your key inside:
-   ```env
-   GEOAPIFY_KEY=your_key_here
-   FLASK_PORT=5000
-   ```
-4. **Run the Backend Server:**
-   - **On Windows:** Double click `start.bat`
-   - **On Mac/Linux:** Run `bash start.sh`
-   *(The backend server will automatically install required python packages such as `flask`, `requests`, etc., and boot the server on port 5000).*
-5. **Open the Frontend:**
-   Use any live server, or specifically navigate into the project directory and run your local node package executor:
-   ```cmd
-   npx serve . -p 3000
-   ```
-   Open your browser and navigate to `http://localhost:3000/frontend/index.html`.
+### Prerequisites
+- Python 3.8+
+- Node.js (for `npx serve`)
+- A free [Geoapify API key](https://myprojects.geoapify.com)
 
-Enjoy blazing fast, accurate routing across India!
+### Step 1 — Clone the Repository
+```bash
+git clone https://github.com/prince-s19/Routify-India.git
+cd Routify-India
+```
+
+### Step 2 — Configure API Keys
+```bash
+# Copy the example env file
+cp backend/.env.example backend/.env
+```
+Open `backend/.env` and add your key:
+```env
+GEOAPIFY_KEY=your_geoapify_key_here
+FLASK_PORT=5000
+```
+
+### Step 3 — Start the Backend Server
+
+**Windows:**
+```cmd
+.\start.bat
+```
+**Mac / Linux:**
+```bash
+bash start.sh
+```
+> The script automatically creates a Python virtual environment, installs all dependencies (Flask, Flask-CORS, requests, python-dotenv), and starts the server on `http://localhost:5000`.
+
+### Step 4 — Open the Frontend
+```bash
+npx serve . -p 3000
+```
+Visit: **[http://localhost:3000/frontend/index.html](http://localhost:3000/frontend/index.html)**
 
 ---
-**Developer:** Prince S
+
+## 🚀 Usage
+
+1. **Type a start location** in the "Starting point" box — select from the dropdown.
+2. **Type a destination** in the "Destination" box — select from the dropdown.
+   > 💡 You can also type a 6-digit pincode directly instead of a city name!
+3. Click **"Get Directions"**.
+4. The route draws on the map with **A** and **B** markers.
+5. Switch between **Car / Bike / Bus / Walk** tabs to see mode-specific cost & time.
+6. Scroll the left panel to see step-by-step turn instructions.
+7. Click **"🔗 Share Route"** to copy a link to your clipboard.
+8. Click **"✕ Clear"** to reset and start a new route.
+
+### Quick Routes (Popular Chips)
+Click any quick chip below the search bars to instantly load a popular Indian route:
+- Chennai → Coimbatore
+- Mumbai → Pune
+- Delhi → Agra
+- Bengaluru → Mysuru
+- Hyderabad → Vijayawada
+- Kochi → Trivandrum
+
+---
+
+## 🔌 Backend API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/autocomplete?q={query}` | Returns location suggestions for India |
+| `GET` | `/api/pincode/{pincode}` | Resolves a 6-digit Indian pincode |
+| `GET` | `/api/reverse-geocode?lat=&lon=` | Converts coordinates to a place name |
+| `POST` | `/api/route` | Returns route geometry, steps & distance |
+| `GET` | `/api/transport?distance_km=&duration_min=&state=` | Returns multi-mode transport cost breakdown |
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript |
+| **Maps** | Leaflet.js 1.9.4 |
+| **Backend** | Python 3, Flask, Flask-CORS |
+| **Geocoding** | Geoapify Autocomplete API |
+| **Routing** | OSRM (Open Source Routing Machine) |
+| **Pincode** | India Post Pincode API |
+
+---
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+**Developed with ❤️ for India**
+
+👨‍💻 **Developer:** Prince S  
+🔗 [github.com/prince-s19](https://github.com/prince-s19)
+
+</div>
