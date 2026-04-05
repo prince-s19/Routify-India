@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Routify India - Find your way across India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- LEFT PANEL -->
+  <div id="panel">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 100 100" style="width: 38px; height: 38px; flex-shrink: 0; fill: none;">
+          <!-- Right half of R (Dark) -->
+          <path fill="#0F172A" d="M 12 20 H 55 C 80 20, 80 50, 55 50 H 45 L 70 85 H 42 L 28 58 C 40 56, 52 50, 52 35 C 52 25, 45 20, 12 20 Z" />
+          <!-- Left half of R (Blue Road) -->
+          <path fill="#2563EB" d="M 12 85 C 12 60, 25 45, 52 35 L 42 20 C 15 35, 0 60, 0 85 Z" />
+          <!-- Road Dashed Line -->
+          <path stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6, 5" fill="none" d="M 6 85 C 6 60, 19 45, 47 27" />
+        </svg>
+        <div class="brand-text">
+          <h1 style="color: #0F172A; font-weight: 700; font-size: 19px; letter-spacing: -0.3px;">Routify <span style="font-weight: 400;">India</span></h1>
+          <p>Find your way across India</p>
+        </div>
+      </div>
+      <div class="clock" id="clock">00:00:00 IST</div>
+    </div>
+    <div class="divider"></div>
+
+    <!-- Language Selector -->
+    <div class="langs" id="lang-selector">
+      <div class="lang-tab active" data-lang="en">EN</div>
+      <div class="lang-tab" data-lang="hi">हि</div>
+      <div class="lang-tab" data-lang="ta">த</div>
+      <div class="lang-tab" data-lang="te">తె</div>
+      <div class="lang-tab" data-lang="kn">ಕ</div>
+      <div class="lang-tab" data-lang="ml">മ</div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="inputs">
+      <div class="dashed-line"></div>
+      <div class="input-box">
+        <div class="icon start"></div>
+        <input type="text" id="inp-start" placeholder="Starting point" autocomplete="off">
+        <div class="ac-list" id="ac-start"></div>
+      </div>
+      <div class="input-box">
+        <div class="icon end"></div>
+        <input type="text" id="inp-end" placeholder="Destination" autocomplete="off">
+        <div class="ac-list" id="ac-end"></div>
+      </div>
+      <button class="swap-btn" id="btn-swap" title="Swap locations">⇵</button>
+    </div>
+
+    <!-- Popular Routes -->
+    <div class="popular" id="popular-routes">
+      <div class="chip" data-s="Chennai" data-e="Coimbatore">Chennai→Coimbatore</div>
+      <div class="chip" data-s="Mumbai" data-e="Pune">Mumbai→Pune</div>
+      <div class="chip" data-s="Delhi" data-e="Agra">Delhi→Agra</div>
+      <div class="chip" data-s="Bengaluru" data-e="Mysuru">Bengaluru→Mysuru</div>
+      <div class="chip" data-s="Hyderabad" data-e="Vijayawada">Hyderabad→Vijayawada</div>
+      <div class="chip" data-s="Kochi" data-e="Trivandrum">Kochi→Trivandrum</div>
+    </div>
+
+    <!-- Go Button -->
+    <div class="go-wrap">
+      <button class="go-btn" id="btn-go"><div class="spinner" id="go-spin"></div><span id="go-text">Get Directions</span></button>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results">
+      <div class="res-chips">
+        <div class="res-chip" id="res-dist">📍 0 km</div>
+        <div class="res-chip" id="res-time">⏱️ 0 hrs 0 mins</div>
+      </div>
+      
+      <div class="transports" id="t-tabs">
+        <div class="t-tab active" data-m="car">🚗 Car</div>
+        <div class="t-tab" data-m="bike">🏍️ Bike</div>
+        <div class="t-tab" data-m="bus">🚌 Bus</div>
+        <div class="t-tab" data-m="walk">🚶 Walk</div>
+      </div>
+      <div class="t-info" id="t-info">Estimated fuel: ₹0</div>
+
+      <div class="divider" style="margin-bottom:16px;"></div>
+      
+      <div class="roads-detected" id="roads-box"></div>
+
+      <div class="steps" id="steps-list"></div>
+
+      <div id="long-warning"></div>
+
+      <div class="actions">
+        <button class="btn-act" id="btn-share">🔗 Share Route</button>
+        <button class="btn-act" id="btn-clear-res">✕ Clear</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT MAP -->
+  <div id="map-container">
+    <div id="map" style="width: 100%; height: 100%;"></div>
+    
+    <button class="clear-map map-controls" id="btn-clear-map">✕ Clear Route</button>
+    
+    <div class="toggle-style map-controls">
+      <button class="tgl-btn active" data-style="map">Map</button>
+      <button class="tgl-btn" data-style="sat">Satellite</button>
+      <button class="tgl-btn" data-style="dark">Dark</button>
+    </div>
+    
+    <button class="locate-btn map-controls" id="btn-locate" title="Locate Me">📍</button>
+    
+    <div class="zoom-ctrl map-controls">
+      <button class="z-btn" id="btn-zoom-in">+</button>
+      <button class="z-btn" id="btn-zoom-out">−</button>
+    </div>
+    
+    <!-- Navigation Dot -->
+    <div id="nav-dot"></div>
+  </div>
+
+  <div class="toast" id="toast">Route link copied</div>
+
+  <!-- Javascript Modules (Loaded sequentially) -->
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/transport.js"></script>
+  <script src="js/route.js"></script>
+
+</body>
+</html>
